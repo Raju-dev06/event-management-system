@@ -1,15 +1,17 @@
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Home, Calendar, PlusCircle, User, LogOut } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
-  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
+  const userString = localStorage.getItem('currentUser');
+  const user = userString ? JSON.parse(userString) : null;
+
   const handleLogout = () => {
-    logout();
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('token');
     navigate('/login');
   };
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createEvent } from '../api/eventApi';
 import Navbar from '../components/Navbar';
@@ -6,26 +6,37 @@ import { PlusCircle, Calendar, MapPin, AlignLeft, Image, Link } from 'lucide-rea
 
 const CreateEvent = () => {
     const navigate = useNavigate();
-    const [eventData, setEventData] = useState({
-        title: '',
-        date: '',
-        location: '',
-        description: '',
-        googleFormLink: '',
-        posterPhoto: ''
-    });
-    const [loading, setLoading] = useState(false);
+    
+    const userString = localStorage.getItem('currentUser');
+    const user = userString ? JSON.parse(userString) : null;
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setEventData(prev => ({ ...prev, [name]: value }));
-    };
+    useEffect(() => {
+        if (!user || user.role !== 'ORGANIZER') {
+            navigate('/dashboard');
+        }
+    }, []);
+
+    const [title, setTitle] = useState('');
+    const [date, setDate] = useState('');
+    const [location, setLocation] = useState('');
+    const [description, setDescription] = useState('');
+    const [googleFormLink, setGoogleFormLink] = useState('');
+    const [posterPhoto, setPosterPhoto] = useState('');
+    
+    const [loading, setLoading] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
         try {
-            await createEvent(eventData);
+            await createEvent({
+                title: title,
+                date: date,
+                location: location,
+                description: description,
+                googleFormLink: googleFormLink,
+                posterPhoto: posterPhoto
+            });
             alert('Event created successfully!');
             navigate('/dashboard');
         } catch (error) {
@@ -54,12 +65,11 @@ const CreateEvent = () => {
                                 <PlusCircle size={20} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                                 <input
                                     type="text"
-                                    name="title"
                                     className="form-input"
                                     style={{ paddingLeft: '48px' }}
                                     placeholder="Enter event name"
-                                    value={eventData.title}
-                                    onChange={handleChange}
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
                                     required
                                 />
                             </div>
@@ -72,11 +82,10 @@ const CreateEvent = () => {
                                     <Calendar size={20} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                                     <input
                                         type="datetime-local"
-                                        name="date"
                                         className="form-input"
                                         style={{ paddingLeft: '48px' }}
-                                        value={eventData.date}
-                                        onChange={handleChange}
+                                        value={date}
+                                        onChange={(e) => setDate(e.target.value)}
                                         required
                                     />
                                 </div>
@@ -87,12 +96,11 @@ const CreateEvent = () => {
                                     <MapPin size={20} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                                     <input
                                         type="text"
-                                        name="location"
                                         className="form-input"
                                         style={{ paddingLeft: '48px' }}
                                         placeholder="Venue name or room number"
-                                        value={eventData.location}
-                                        onChange={handleChange}
+                                        value={location}
+                                        onChange={(e) => setLocation(e.target.value)}
                                         required
                                     />
                                 </div>
@@ -104,12 +112,11 @@ const CreateEvent = () => {
                             <div style={{ position: 'relative' }}>
                                 <AlignLeft size={20} style={{ position: 'absolute', left: '16px', top: '16px', color: 'var(--text-muted)' }} />
                                 <textarea
-                                    name="description"
                                     className="form-input"
                                     style={{ paddingLeft: '48px', minHeight: '120px' }}
                                     placeholder="Describe what your event is about..."
-                                    value={eventData.description}
-                                    onChange={handleChange}
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
                                     required
                                 />
                             </div>
@@ -121,12 +128,11 @@ const CreateEvent = () => {
                                 <Image size={20} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                                 <input
                                     type="url"
-                                    name="posterPhoto"
                                     className="form-input"
                                     style={{ paddingLeft: '48px' }}
                                     placeholder="Link to an image poster (optional)"
-                                    value={eventData.posterPhoto}
-                                    onChange={handleChange}
+                                    value={posterPhoto}
+                                    onChange={(e) => setPosterPhoto(e.target.value)}
                                 />
                             </div>
                         </div>
@@ -137,12 +143,11 @@ const CreateEvent = () => {
                                 <Link size={20} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                                 <input
                                     type="url"
-                                    name="googleFormLink"
                                     className="form-input"
                                     style={{ paddingLeft: '48px' }}
                                     placeholder="External registration link (optional)"
-                                    value={eventData.googleFormLink}
-                                    onChange={handleChange}
+                                    value={googleFormLink}
+                                    onChange={(e) => setGoogleFormLink(e.target.value)}
                                 />
                             </div>
                         </div>

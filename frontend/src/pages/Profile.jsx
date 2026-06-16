@@ -1,10 +1,19 @@
-import React from 'react';
-import { useAuth } from '../context/AuthContext';
+import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { User, Mail, Shield, Calendar } from 'lucide-react';
 
 const Profile = () => {
-    const { user } = useAuth();
+    const navigate = useNavigate();
+    
+    const userString = localStorage.getItem('currentUser');
+    const user = userString ? JSON.parse(userString) : null;
+
+    useEffect(() => {
+        if (!user) {
+            navigate('/login');
+        }
+    }, []);
 
     if (!user) return null;
 

@@ -4,27 +4,22 @@ import { signup as signupApi } from '../api/authApi';
 import { UserPlus, User, Mail, Lock } from 'lucide-react';
 
 const Signup = () => {
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        password: '',
-        confirmPassword: ''
-    });
-    const navigate = useNavigate();
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
 
-    const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
-    };
+    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (formData.password !== formData.confirmPassword) {
+        if (password !== confirmPassword) {
             alert("Passwords don't match");
             return;
         }
 
         try {
-            await signupApi(formData.name, formData.email, formData.password);
+            await signupApi(name, email, password);
             alert('Account created! Please login.');
             navigate('/login');
         } catch (error) {
@@ -50,12 +45,11 @@ const Signup = () => {
                             <User size={20} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                             <input
                                 type="text"
-                                name="name"
                                 className="form-input"
                                 style={{ paddingLeft: '48px' }}
                                 placeholder="Enter your name"
-                                value={formData.name}
-                                onChange={handleChange}
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
                                 required
                             />
                         </div>
@@ -67,12 +61,11 @@ const Signup = () => {
                             <Mail size={20} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                             <input
                                 type="email"
-                                name="email"
                                 className="form-input"
                                 style={{ paddingLeft: '48px' }}
                                 placeholder="name@college.edu.in"
-                                value={formData.email}
-                                onChange={handleChange}
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
                         </div>
@@ -84,12 +77,11 @@ const Signup = () => {
                             <Lock size={20} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                             <input
                                 type="password"
-                                name="password"
                                 className="form-input"
                                 style={{ paddingLeft: '48px' }}
                                 placeholder="Min. 8 characters"
-                                value={formData.password}
-                                onChange={handleChange}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
                         </div>
@@ -101,12 +93,11 @@ const Signup = () => {
                             <Lock size={20} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                             <input
                                 type="password"
-                                name="confirmPassword"
                                 className="form-input"
                                 style={{ paddingLeft: '48px' }}
                                 placeholder="Repeat password"
-                                value={formData.confirmPassword}
-                                onChange={handleChange}
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
                                 required
                             />
                         </div>

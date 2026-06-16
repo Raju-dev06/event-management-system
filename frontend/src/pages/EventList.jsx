@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, MapPin, Calendar, Clock, CheckCircle } from 'lucide-react';
 import { getEvents, registerForEvent } from '../api/eventApi';
-import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 
 const EventList = () => {
-    const { user } = useAuth();
+    const navigate = useNavigate();
+    
+    const userString = localStorage.getItem('currentUser');
+    const user = userString ? JSON.parse(userString) : null;
+
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -13,6 +17,11 @@ const EventList = () => {
     const [totalPages, setTotalPages] = useState(0);
 
     useEffect(() => {
+        if (!user) {
+            navigate('/login');
+            return;
+        }
+
         const delayDebounceFn = setTimeout(() => {
             fetchEvents();
         }, 300);

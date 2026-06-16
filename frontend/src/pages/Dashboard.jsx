@@ -1,18 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlusCircle, Calendar, Bell, Send } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 import { getAnnouncements, createAnnouncement } from '../api/announcementApi';
 
 const Dashboard = () => {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    
+    const userString = localStorage.getItem('currentUser');
+    const user = userString ? JSON.parse(userString) : null;
+
     const [announcements, setAnnouncements] = useState([]);
     const [newAnnouncement, setNewAnnouncement] = useState('');
     const [loadingAnnouncements, setLoadingAnnouncements] = useState(true);
 
     useEffect(() => {
+        if (!user) {
+            navigate('/login');
+            return;
+        }
         fetchAnnouncements();
     }, []);
 
